@@ -2,4 +2,5 @@
 # One note per line:  PartID: note text
 # Example:  P0710: Low stock - max 2 per student
 # Lines starting with # are ignored. Delete a line to remove its note.
+P0710: Low stock - max 2 per student
 
