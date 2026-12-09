@@ -22,14 +22,14 @@ jobs:
 
       - name: Write notes.txt
         env:
-          NOTES: ${{ github.event.client_payload.notes }}
+          NOTES_JSON: ${{ toJSON(github.event.client_payload.notes) }}
         run: |
           {
             echo "# EECE Stockroom - part notes shown to students"
             echo "# Updated automatically from the 'Student note' column of the"
             echo "# StockroomInventory list (Teams > ECE Tools > ECE Staff). Edit notes there, not here."
             echo ""
-            printf '%s\n' "$NOTES" | grep -E '^[[:space:]]*P[0-9]{4}[[:space:]]*:' || true
+            echo "$NOTES_JSON" | jq -r '.[]? | select(((.Note // "") | gsub("\\s";"")) != "") | "\(.PartID): \(.Note | gsub("[\\r\\n]+";" "))"' | grep -E '^P[0-9]{4}: ' || true
           } > notes.txt
           cat notes.txt
 
