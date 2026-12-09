@@ -1,6 +1,6 @@
 # EECE Stockroom - part notes shown to students
-# One note per line:  PartID: note text
-# Example:  P0710: Low stock - max 2 per student
-# Lines starting with # are ignored. Delete a line to remove its note.
-P0710: Low stock - max 2 per student
+# Updated automatically from the 'Student note' column of the
+# StockroomInventory list (Teams > ECE Tools > ECE Staff). Edit notes there, not here.
 
+P0710: Low stock - max 2 per student
+P0711: TEST note - please ignore
