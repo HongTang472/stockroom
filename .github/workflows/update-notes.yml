@@ -1,0 +1,47 @@
+name: Update part notes
+
+# Started by the Power Automate flow "EECE Stockroom - part notes"
+# whenever the StockroomInventory list changes.
+on:
+  repository_dispatch:
+    types: [notes]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: notes
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write notes.txt
+        env:
+          NOTES: ${{ github.event.client_payload.notes }}
+        run: |
+          {
+            echo "# EECE Stockroom - part notes shown to students"
+            echo "# Updated automatically from the 'Student note' column of the"
+            echo "# StockroomInventory list (Teams > ECE Tools > ECE Staff). Edit notes there, not here."
+            echo ""
+            printf '%s\n' "$NOTES" | grep -E '^[[:space:]]*P[0-9]{4}[[:space:]]*:' || true
+          } > notes.txt
+          cat notes.txt
+
+      - name: Commit and publish if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- notes.txt; then echo "No change"; exit 0; fi
+          git config user.name "stockroom-notes-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add notes.txt
+          git commit -m "Update part notes from Inventory list"
+          git pull --rebase
+          git push
+          gh api -X POST repos/${{ github.repository }}/pages/builds || echo "Pages build request failed (it may still build on its own)"
