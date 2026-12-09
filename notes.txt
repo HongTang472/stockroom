@@ -2,4 +2,5 @@
 # Updated automatically from the 'Student note' column of the
 # StockroomInventory list (Teams > ECE Tools > ECE Staff). Edit notes there, not here.
 
+P0132: Test--Low in stock
 P0710: Low stock - max 2 per student
