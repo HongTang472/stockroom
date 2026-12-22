@@ -17,7 +17,6 @@
   - To remove an announcement, delete its lines. The first one listed shows first.
   - Text inside these arrow brackets is a note to you and is never shown on the website.
 -->
-# See the current open hours on the [stockroom door notice](https://www.dropbox.com/s/1swcf9a4hudmxsh/__BL-432_Door_Notice.pdf?dl=1).
 
 ## Stockroom hours
 During the winter break in 2026, the stockroom is open from 10.30 AM to 2.30 PM. 
