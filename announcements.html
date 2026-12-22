@@ -29,25 +29,33 @@
 <main id="list"><div class="empty">Loading&hellip;</div></main>
 <footer>Posted by the EECE Stockroom staff. Check back often; hours can change during the semester.</footer>
 <script>
-function linkify(el,text){
-  const re=/(https?:\/\/[^\s<]+)/g; let last=0,m;
-  while((m=re.exec(text))){ el.append(document.createTextNode(text.slice(last,m.index))); const a=document.createElement('a'); a.href=m[1]; a.textContent=m[1]; a.target='_blank'; a.rel='noopener'; el.append(a); last=m.index+m[1].length; }
-  el.append(document.createTextNode(text.slice(last)));
+const $=id=>document.getElementById(id);
+function annParse(md){
+  md=md.replace(/<!--[\s\S]*?-->/g,'');
+  const out=[]; let cur=null;
+  for(const line of md.split(/\r?\n/)){
+    const h=line.match(/^##\s+(.*)$/);
+    if(h){ cur={title:h[1].trim(),lines:[],hideAfter:''}; out.push(cur); continue; }
+    if(!cur) continue;
+    const ha=line.match(/^\s*hide after\s*:\s*(\d{4}-\d{1,2}-\d{1,2})/i);
+    if(ha){ const p=ha[1].split('-'); cur.hideAfter=p[0]+'-'+p[1].padStart(2,'0')+'-'+p[2].padStart(2,'0'); continue; }
+    cur.lines.push(line);
+  }
+  const today=new Date(); const t=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  return out.map(x=>({title:x.title,message:x.lines.join('\n').trim(),hideAfter:x.hideAfter})).filter(x=>x.title&&(!x.hideAfter||x.hideAfter>=t));
+}
+function annHtml(text){
+  let h=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  h=h.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,(m,a,u)=>'<a href="'+u.replace(/"/g,'%22')+'" target="_blank" rel="noopener">'+a+'</a>');
+  h=h.replace(/(^|[^"'>])(https?:\/\/[^\s<]+)/g,(m,p,u)=>p+'<a href="'+u.replace(/"/g,'%22')+'" target="_blank" rel="noopener">'+(u.length>60?u.slice(0,57)+'...':u)+'</a>');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+  return h;
 }
 const box=document.getElementById('list');
-fetch('announcements.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
-  const today=new Date().toISOString().slice(0,10);
-  const a=(Array.isArray(list)?list:[]).filter(x=>x&&x.title&&(!x.hideAfter||String(x.hideAfter).slice(0,10)>=today));
-  box.innerHTML='';
+fetch('announcements.md?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(md=>{
+  const a=annParse(md); box.innerHTML='';
   if(!a.length){ box.innerHTML='<div class="empty">No announcements right now.</div>'; return; }
-  for(const x of a){
-    const d=document.createElement('section'); d.className='item';
-    const h=document.createElement('h2'); h.textContent=x.title;
-    const w=document.createElement('div'); w.className='when';
-    if(x.updated){ const t=new Date(x.updated); if(!isNaN(t)) w.textContent='Updated '+t.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}); }
-    const p=document.createElement('p'); linkify(p,x.message||'');
-    d.append(h,w,p); box.append(d);
-  }
+  for(const x of a){ const d=document.createElement('section'); d.className='item'; d.innerHTML='<h2>'+annHtml(x.title)+'</h2>'+(x.message?'<p>'+annHtml(x.message)+'</p>':''); box.append(d); }
 }).catch(()=>{ box.innerHTML='<div class="empty">Announcements could not be loaded. Please refresh the page.</div>'; });
 </script>
 </body>
