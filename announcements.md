@@ -19,6 +19,6 @@
 -->
 
 ## Stockroom hours
-- See the current open hours on the [stockroom door notice](https://www.dropbox.com/s/1swcf9a4hudmxsh/__BL-432_Door_Notice.pdf?dl=1).
+# See the current open hours on the [stockroom door notice](https://www.dropbox.com/s/1swcf9a4hudmxsh/__BL-432_Door_Notice.pdf?dl=1).
 During the winter break in 2026, the stockroom is open from 10.30 AM to 2.30 PM. 
 Orders are picked up from the lockers. You will get an email with your locker number and combination when your order is ready.
