@@ -18,6 +18,5 @@
   - Text inside these arrow brackets is a note to you and is never shown on the website.
 -->
 
-## Stockroom hours
 ## During the winter break in 2026, the stockroom is open from 10.30 AM to 3 PM. 
 Orders are picked up from the lockers. You will get an email with your locker number and combination when your order is ready.
