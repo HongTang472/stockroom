@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EECE Stockroom - Announcements &amp; Hours</title>
+<style>
+  :root{--blue:#0b3d91;--ink:#1f2328;--muted:#5b6370;--line:#e3e6ea;--bg:#f5f7fa}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--blue);color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;font-size:14px;opacity:.95}
+  header a{color:#fff}
+  main{max-width:820px;margin:0 auto;padding:16px}
+  .item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+  .item h2{margin:0;font-size:18px}
+  .item .when{color:var(--muted);font-size:12.5px;margin-top:3px}
+  .item p{margin:8px 0 0;white-space:pre-line;line-height:1.5;font-size:15px}
+  .empty{color:var(--muted);padding:20px 4px}
+  footer{max-width:820px;margin:0 auto;padding:4px 16px 24px;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>EECE Stockroom &mdash; Announcements &amp; Hours</h1>
+  <p><a href="./">&larr; Back to the parts catalog</a></p>
+</header>
+<main id="list"><div class="empty">Loading&hellip;</div></main>
+<footer>Posted by the EECE Stockroom staff. Check back often; hours can change during the semester.</footer>
+<script>
+function linkify(el,text){
+  const re=/(https?:\/\/[^\s<]+)/g; let last=0,m;
+  while((m=re.exec(text))){ el.append(document.createTextNode(text.slice(last,m.index))); const a=document.createElement('a'); a.href=m[1]; a.textContent=m[1]; a.target='_blank'; a.rel='noopener'; el.append(a); last=m.index+m[1].length; }
+  el.append(document.createTextNode(text.slice(last)));
+}
+const box=document.getElementById('list');
+fetch('announcements.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(list=>{
+  const today=new Date().toISOString().slice(0,10);
+  const a=(Array.isArray(list)?list:[]).filter(x=>x&&x.title&&(!x.hideAfter||String(x.hideAfter).slice(0,10)>=today));
+  box.innerHTML='';
+  if(!a.length){ box.innerHTML='<div class="empty">No announcements right now.</div>'; return; }
+  for(const x of a){
+    const d=document.createElement('section'); d.className='item';
+    const h=document.createElement('h2'); h.textContent=x.title;
+    const w=document.createElement('div'); w.className='when';
+    if(x.updated){ const t=new Date(x.updated); if(!isNaN(t)) w.textContent='Updated '+t.toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}); }
+    const p=document.createElement('p'); linkify(p,x.message||'');
+    d.append(h,w,p); box.append(d);
+  }
+}).catch(()=>{ box.innerHTML='<div class="empty">Announcements could not be loaded. Please refresh the page.</div>'; });
+</script>
+</body>
+</html>
